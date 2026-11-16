@@ -1,0 +1,559 @@
+<meta charset="utf-8">
+<title>{{TITLE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Archivo+Narrow:wght@600;700&family=Rubik+Bubbles&family=Orbitron:wght@700;900&family=Bowlby+One&family=Barlow+Condensed:wght@700;800&family=Shrikhand&family=Jost:wght@400;500;600&display=swap">
+<style>
+  /* Layout: avisside på skærm – titel, gitter (kan rulle sidelæns på smal telefon), ledetrådsbjælke klæbet til bunden, hemmelig besked */
+  :root {
+    --ink: #2a1440; --paper: #ffffff; --bg: #fbf7ff; --clue: #f1e6ff; --clue2: #ffe3f1; --frame: #faf7fe; --word: #fff1b8; --cur: #9fdcff;
+    --pink: #ff4fa3; --lilac: #c9a7ff; --baby: #9fdcff; --wrong: #ff3b5c; --hint: #ffe46b;
+    --display: 'Rubik Bubbles', 'Archivo', system-ui, sans-serif;
+    --body: 'Archivo', system-ui, -apple-system, sans-serif;
+    --clue-font: 'Archivo Narrow', 'Arial Narrow', system-ui, sans-serif;
+    --label: 'Orbitron', 'Archivo', system-ui, sans-serif;
+    --cell: 40px;
+    color-scheme: light;
+  }
+  :root[data-look="classic"] { --clue: #ececec; --clue2: #ececec; --frame: #f6f6f6; --word: #fff1b8; --cur: #cfe8ff; --pink: #111; --lilac: #888; --baby: #bbb; --ink: #111; --bg: #f4f2ee; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--body); margin: 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 14px 0; }
+  .wrap { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; position: relative; }
+  header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--pink), var(--lilac), var(--baby), var(--lilac), var(--pink)); }
+  h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8vw, 48px); line-height: 1.15; letter-spacing: .5px;
+    background: linear-gradient(180deg, #fff 0%, #d9d6ee 30%, #7d7a9c 50%, #f6f4ff 56%, #b9b4d6 80%, #fff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1.2px var(--ink);
+    filter: drop-shadow(2px 2px 0 var(--pink)); text-wrap: balance; }
+  :root[data-look="classic"] h1 { background: none; color: var(--ink); -webkit-text-stroke: 0; filter: none; font-family: var(--body); font-weight: 900; text-transform: uppercase; }
+  .issue { font-family: var(--label); font-weight: 900; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #fff;
+    padding: 7px 14px; border-radius: 99px; background: linear-gradient(90deg, var(--pink), var(--lilac) 60%, var(--baby)); white-space: nowrap; }
+
+  .board { overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .grid { display: grid; gap: 1px; background: var(--ink); border: 3px solid var(--ink); border-radius: 10px; overflow: hidden;
+    width: max-content; margin: 0 auto; touch-action: manipulation; }
+  .cell { width: var(--cell); height: var(--cell); background: var(--paper); position: relative; overflow: hidden; }
+  .cell.l.ba, .cell.l.bd { background-image: linear-gradient(var(--ink), var(--ink)); background-repeat: no-repeat; } /* tyk streg mellem ord */
+  .cell.l.ba { background-size: 3px 100%; } .cell.l.bd { background-size: 100% 3px; }
+  .cell.l.ba.bd { background-image: linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--ink), var(--ink)); background-size: 3px 100%, 100% 3px; }
+  .cell.l { cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: calc(var(--cell) * .58); color: var(--ink); user-select: none; }
+  .cell.l.word { background-color: var(--word); }
+  .cell.l.cur { background-color: var(--cur); box-shadow: inset 0 0 0 2px var(--ink); }
+  .cell.l.wrong { color: var(--wrong); }
+  .cell.l.hinted { color: var(--pink); }
+  .cell.l.sec::before { content: ''; position: absolute; inset: 8%; border: 1.5px solid var(--pink); border-radius: 50%; pointer-events: none; }
+  .cell.l .n { position: absolute; top: 1px; left: 2px; font-size: max(8px, calc(var(--cell) * .2)); line-height: 1; color: var(--pink); font-weight: 700; }
+  .cell.c { background: var(--clue); display: flex; flex-direction: column; cursor: pointer; }
+  .cell.c.alt { background: var(--clue2); }
+  .cell.c.inv { background: var(--pink); color: #fff; }
+  .cell.f { background: repeating-linear-gradient(135deg, var(--frame) 0 5px, var(--clue) 5px 7px); }
+  .cell.dec { background: linear-gradient(135deg, var(--pink), var(--lilac) 55%, var(--baby)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: calc(var(--cell) * .4); }
+  .ct { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--clue-font); font-weight: 700;
+    text-transform: uppercase; line-height: 1.05; padding: calc(var(--cell) * .07) calc(var(--cell) * .11) calc(var(--cell) * .07) calc(var(--cell) * .07); overflow: hidden; position: relative; font-size: 7px; hyphens: manual; overflow-wrap: normal; }
+  .ct > span { max-width: 100%; text-align: center; }
+  .ct.hy { hyphens: auto; -webkit-hyphens: auto; }
+  .ct.brk { overflow-wrap: anywhere; word-break: break-word; }
+  .ct + .ct { border-top: 1px solid currentColor; }
+  .ct.a::after, .ct.d::after { content: ''; position: absolute; width: 0; height: 0; }
+  .ct.a::after { right: 0; top: 50%; margin-top: -3px; border: 3px solid transparent; border-left: 4px solid currentColor; border-right: 0; }
+  .ct.d { padding-bottom: calc(var(--cell) * .12); padding-right: calc(var(--cell) * .07); }
+  .ct.d::after { bottom: 0; left: 50%; margin-left: -3px; border: 3px solid transparent; border-top: 4px solid currentColor; border-bottom: 0; }
+  .ct img { width: 1.25em; height: 1.25em; object-fit: contain; filter: brightness(0) invert(11%) sepia(40%) saturate(2000%) hue-rotate(250deg); }
+  .inv .ct img { filter: brightness(0) invert(1); }
+  .blank { display: inline-block; width: 1.4em; border-bottom: .12em solid currentColor; vertical-align: .05em; margin: 0 .1em; }
+  .cell.c.on { box-shadow: inset 0 0 0 2px var(--ink); }
+  .imgcell { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--pink), var(--lilac) 50%, var(--baby)); display: flex; align-items: center; justify-content: center; }
+  .imgcell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; }
+  .imgcell .cover { color: #fff; font-family: var(--display); font-size: calc(var(--cell) * 1.3); -webkit-text-stroke: 1px var(--ink); text-align: center; line-height: 1; }
+  /* Y2K glitter: lyserødt slør, pink glød, rhinsten-ramme og glimt */
+  .f-y2k img { filter: saturate(1.12) contrast(1.04) brightness(1.05); }
+  .y2kfx.lite .tint { opacity: .4; } .y2kfx.lite .veil, .y2kfx.lite .haze { opacity: .3; } /* billedet er en ledetråd: motivet skal kunne genkendes */
+  .y2kfx { position: absolute; inset: 0; pointer-events: none; --rs: .34em; }
+  .y2kfx .tint { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,79,163,.8), rgba(201,167,255,.6) 50%, rgba(159,220,255,.55)); mix-blend-mode: soft-light; }
+  .y2kfx .veil { position: absolute; inset: 0; background: rgba(255,150,205,.2); mix-blend-mode: screen; }
+  .y2kfx .haze { position: absolute; inset: 0; background: radial-gradient(120% 95% at 50% 42%, rgba(255,190,225,.1) 40%, rgba(255,79,163,.5)); mix-blend-mode: screen; }
+  .y2kfx .rhine { position: absolute; inset: .14em; filter: drop-shadow(0 0 .06em rgba(255,255,255,.95));
+    background:
+      radial-gradient(circle, #fff 0 20%, #ffe0f0 30%, #ff8cc6 47%, transparent 55%) 0 0 / var(--rs) var(--rs) repeat-x,
+      radial-gradient(circle, #fff 0 20%, #ffe0f0 30%, #ff8cc6 47%, transparent 55%) 0 100% / var(--rs) var(--rs) repeat-x,
+      radial-gradient(circle, #fff 0 20%, #ffe0f0 30%, #ff8cc6 47%, transparent 55%) 0 0 / var(--rs) var(--rs) repeat-y,
+      radial-gradient(circle, #fff 0 20%, #ffe0f0 30%, #ff8cc6 47%, transparent 55%) 100% 0 / var(--rs) var(--rs) repeat-y; }
+  .y2kfx .spk { position: absolute; transform: translate(-50%, -50%); color: #fff; line-height: 1; font-family: Archivo, system-ui, sans-serif;
+    text-shadow: 0 0 .12em #fff, 0 0 .3em #ff8cc6, 0 0 .6em #ff4fa3; }
+  .imgcell { font-size: calc(var(--cell) * .6); }
+  .f-bw img { filter: grayscale(1) contrast(1.15); }
+  .f-blue img { filter: grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.6) brightness(1.05); }
+  .f-warm img { filter: grayscale(1) sepia(.9) saturate(1.6) contrast(1.1); }
+  .f-pink img { filter: grayscale(1) sepia(1) hue-rotate(290deg) saturate(2.2); }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  button { font: 700 14px var(--body); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 99px; padding: 9px 16px; cursor: pointer; box-shadow: 3px 3px 0 var(--pink); }
+  button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pink); }
+  button:focus-visible { outline: 3px solid var(--baby); outline-offset: 2px; }
+  .status { text-align: center; font-size: 14px; min-height: 1.3em; }
+
+  .secret { text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .secret h2 { margin: 0; font-family: var(--label); font-size: 13px; letter-spacing: 1.5px; color: var(--pink); text-transform: uppercase; }
+  .swords { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 16px; }
+  .sword { display: flex; border-radius: 6px; overflow: hidden; box-shadow: 3px 3px 0 var(--pink); }
+  .sbox { width: 34px; height: 38px; border: 2px solid var(--ink); margin-left: -2px; background: var(--paper); position: relative; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+  .sbox:first-child { margin-left: 0; }
+  .sbox span { position: absolute; bottom: 1px; right: 3px; font-size: 9px; color: var(--pink); font-weight: 700; }
+
+  .cluebar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; border-radius: 14px;
+    padding: 12px 14px; background: var(--ink); color: #fff; display: flex; align-items: center; gap: 10px; }
+  .cluebar .dir { font-family: var(--label); font-size: 18px; color: var(--pink); flex: 0 0 auto; }
+  .cluebar .txt { flex: 1; min-width: 0; font-family: var(--clue-font); font-weight: 700; font-size: 19px; text-transform: uppercase; line-height: 1.15; }
+  .cluebar .txt img { height: 1.6em; width: auto; vertical-align: middle; filter: brightness(0) invert(1); }
+  .cluebar .txt .blank { border-bottom-color: #fff; }
+  .spk-ic { width: 1.25em; height: 1.25em; vertical-align: -.25em; }
+  .ct > .spk-ic { width: 1em; height: 1em; }
+  .ct.snd { cursor: pointer; }
+  .cluebar .play { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 15px; padding: 6px 12px; margin-right: 4px; text-transform: uppercase; }
+  .snd-playing .cluebar .play, .snd-playing .ct.snd { animation: sndPulse .5s ease-in-out infinite alternate; }
+  @keyframes sndPulse { from { transform: scale(1); } to { transform: scale(1.08); filter: drop-shadow(0 0 6px #ff4fa3); } }
+  @media (prefers-reduced-motion: reduce) { .snd-playing .cluebar .play, .snd-playing .ct.snd { animation: none; } }
+  .cluebar .len { font-family: var(--label); font-size: 11px; color: var(--baby); flex: 0 0 auto; }
+  .cluebar button { flex: 0 0 auto; padding: 6px 12px; box-shadow: none; background: transparent; color: #fff; border-color: #fff; }
+  #typer { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; border: 0; padding: 0; margin: 0;
+    background: transparent; color: transparent; caret-color: transparent; outline: none; -webkit-appearance: none; appearance: none; clip-path: inset(50%); }
+
+  .win { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(42, 20, 64, .55);
+    padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .win[hidden] { display: none !important; }
+  .win .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--pink); padding: 24px; max-width: 420px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+  .win h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(38px, 10vw, 58px); line-height: 1.1;
+    background: linear-gradient(90deg, #ff4fa3, #c9a7ff, #9fdcff, #fff6a8, #ff8cc6, #ff4fa3) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-text-stroke: 1.5px var(--ink); filter: drop-shadow(3px 3px 0 var(--pink)); animation: holo 2.4s linear infinite; }
+  @keyframes holo { to { background-position: 300% 0; } }
+  @keyframes pop { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.1) rotate(3deg); opacity: 1; } 80% { transform: scale(.97) rotate(-1deg); } 100% { transform: none; } }
+  @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+  @keyframes drop { 0% { transform: translateY(-40px) scale(1.6); opacity: 0; } 70% { transform: translateY(4px) scale(.95); opacity: 1; } 100% { transform: none; opacity: 1; } }
+  .win:not([hidden]) .card { animation: pop .7s cubic-bezier(.2,1.4,.4,1) both; }
+  .win::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, #fff 0%, #ffd1ea 35%, rgba(201,167,255,.6) 60%, transparent 80%); animation: flash 1s ease-out both; }
+  .win .msg span { display: inline-block; animation: drop .5s cubic-bezier(.2,1.4,.4,1) both; }
+  .win .msg span.sp { width: .5em; }
+  .win p { margin: 0; font-size: 16px; line-height: 1.4; }
+  .win .msg { font-family: var(--label); font-weight: 900; font-size: 20px; letter-spacing: 2px; color: var(--ink); }
+  canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 21; width: 100%; height: 100%; }
+
+  /* ---------- ekstra Y2K (kun Y2K-looket) ---------- */
+  :root:not([data-look="classic"]) body {
+    background:
+      radial-gradient(circle at 12% 18%, #fff 0 1.5px, transparent 2.5px) 0 0 / 140px 140px,
+      radial-gradient(circle at 70% 60%, #fff 0 1px, transparent 2px) 0 0 / 90px 90px,
+      radial-gradient(circle at 40% 85%, #ffd1ea 0 1.5px, transparent 2.5px) 0 0 / 170px 170px,
+      linear-gradient(160deg, #fde7f3 0%, #efe4ff 35%, #e1f3ff 65%, #fdeaf6 100%) fixed;
+  }
+  :root:not([data-look="classic"]) .grid {
+    border: 0; padding: 4px; border-radius: 14px;
+    background: linear-gradient(135deg, #ff4fa3, #ffd1ea 20%, #c9a7ff 40%, #9fdcff 60%, #fff 75%, #ff8cc6 100%);
+    box-shadow: 0 0 0 2px var(--ink), 0 8px 30px rgba(255, 79, 163, .35);
+  }
+  :root:not([data-look="classic"]) .grid > * { outline: 1px solid var(--ink); }
+  :root:not([data-look="classic"]) button {
+    background: linear-gradient(180deg, #ffffff 0%, #ffe3f1 45%, #ffb3d9 55%, #ffd6ea 100%);
+    border-color: var(--ink); box-shadow: 3px 3px 0 var(--pink), inset 0 2px 0 rgba(255,255,255,.9);
+  }
+  :root:not([data-look="classic"]) .cluebar {
+    background: linear-gradient(180deg, #4a2470 0%, #2a1440 55%, #1d0d2e 100%);
+    box-shadow: 0 0 0 2px #ff8cc6, 0 8px 24px rgba(255, 79, 163, .3);
+  }
+  :root:not([data-look="classic"]) .cluebar button { background: transparent; box-shadow: none; }
+  :root:not([data-look="classic"]) .sbox { background: linear-gradient(135deg, #fff 0%, #ffe3f1 40%, #e8dcff 70%, #dff3ff 100%); }
+  :root:not([data-look="classic"]) header h1::after { content: ' ✦'; -webkit-text-stroke: 0; color: var(--pink); filter: none; font-size: .5em; vertical-align: super; }
+  :root:not([data-look="classic"]) .issue { box-shadow: 0 0 0 2px var(--ink), 3px 3px 0 var(--ink); }
+  @media (prefers-reduced-motion: reduce) { canvas#fx { display: none; } .win h2, .win .card, .win::before, .win .msg span { animation: none !important; } }
+  /* Club De Svedige · tennisbane: dyb banegrøn, hvide kridtstreger, dobbelt sidelinje, net, tennisgul bold som markør, diagonale skygger */
+  :root[data-look="cls"] { --ink: #f3f5ec; --paper: #0b5a3a; --bg: #084a30; --clue: #12704a; --clue2: #12704a; --frame: #0b5a3a;
+    --word: #0a84ab; --cur: #f9bf0c; --pink: #f9bf0c; --lilac: #ffffff; --baby: #f9bf0c;
+    --clue-font: 'Barlow Condensed', 'Archivo Narrow', system-ui, sans-serif; --label: 'Barlow Condensed', 'Archivo', system-ui, sans-serif; --body: 'Archivo', system-ui, sans-serif; color-scheme: dark; }
+  :root[data-look="cls"] body { color: var(--ink); background:
+      linear-gradient(118deg, transparent 0 30%, rgba(0,0,0,.20) 30% 52%, transparent 52% 100%) fixed,
+      repeating-linear-gradient(118deg, rgba(0,0,0,.10) 0 3px, transparent 3px 46px) fixed,
+      #084a30; }
+  :root[data-look="cls"] header { flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid rgba(243,245,236,.5); text-align: center; }
+  :root[data-look="cls"] header::after { content: none; }
+  :root[data-look="cls"] h1 { margin: 0; background: #fff; border-radius: 18px; padding: 12px 24px; line-height: 0; filter: none; -webkit-text-stroke: 0; box-shadow: 0 0 0 3px #f9bf0c, 0 12px 30px rgba(0,0,0,.3); }
+  :root[data-look="cls"] h1 .logo { display: block; height: clamp(80px, 24vw, 150px); width: auto; }
+  :root[data-look="cls"] header h1::after { content: none; }
+  :root[data-look="cls"] .issue { background: none; box-shadow: none; color: var(--ink); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: 2px; padding: 0; }
+  :root[data-look="cls"] .grid { position: relative; background: #05301f; gap: 2px; padding: 0; border: 3px solid #05301f; border-radius: 0; overflow: visible;
+    box-shadow: 0 0 0 12px #0b5a3a, 0 0 0 14px #f3f5ec, 0 18px 40px rgba(0,0,0,.35); margin: 16px auto; }
+  :root[data-look="cls"] .grid > * { outline: 0; }
+  :root[data-look="cls"] .cell.l { color: #0b3a26; background-color: #efece4; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; } /* hvide svarfelter ≈ 50/50 med de grønne */
+  :root[data-look="cls"] .cell.l.word { background-color: #cfe9f2; }
+  :root[data-look="cls"] .cell.l.cur { background-color: #f9bf0c; color: #0b3a26; box-shadow: none; }
+  :root[data-look="cls"] .cell.l.wrong, :root[data-look="cls"] .cell.l.wrong.cur { background-color: #d6334a; color: #fff; } /* forkert bogstav efter "Tjek" */
+  :root[data-look="cls"] .cell.l.hinted { color: #0a84ab; }
+  :root[data-look="cls"] .cell.l.sec::before { inset: 8%; border: 1.5px solid #0a84ab; }
+  :root[data-look="cls"] .cell.l .n { color: #0a84ab; }
+  :root[data-look="cls"] .ct { color: #e8efe2; font-weight: 700; letter-spacing: .02em; }
+  :root[data-look="cls"] .cell.c.inv { background: var(--clue); }
+  :root[data-look="cls"] .ct img, :root[data-look="cls"] .cluebar .txt img { filter: brightness(0) invert(1) !important; }
+  :root[data-look="cls"] .cell.c.inv .ct img { filter: brightness(0) invert(1) !important; }
+  :root[data-look="cls"] .cell.c.on { box-shadow: inset 0 0 0 2px #f9bf0c; }
+  :root[data-look="cls"] .cell.dec { color: transparent; background: repeating-linear-gradient(135deg, #05301f 0 4px, #0e6340 4px 7px); } /* fyldfelter = samme skravering som tomme felter */
+  :root[data-look="cls"] .cell.l.ba, :root[data-look="cls"] .cell.l.bd { background-image: linear-gradient(#0b5a3a, #0b5a3a); background-repeat: no-repeat; } /* ordbrud: grøn streg på de hvide felter */
+  :root[data-look="cls"] .cell.l.ba { background-size: 5px 100%; } :root[data-look="cls"] .cell.l.bd { background-size: 100% 5px; }
+  :root[data-look="cls"] .cell.l.ba.bd { background-image: linear-gradient(#0b5a3a, #0b5a3a), linear-gradient(#0b5a3a, #0b5a3a); background-size: 5px 100%, 100% 5px; }
+  :root[data-look="cls"] .cell.f { background: repeating-linear-gradient(135deg, #05301f 0 4px, #0e6340 4px 7px); } /* tomme felter: mørkere, skraveret – tydeligt ikke til udfyldning */
+  :root[data-look="cls"] .imgcell { background: #0e6340; }
+  :root[data-look="cls"] .cluebar { background: rgba(5, 48, 31, .6); border: 2px solid #f3f5ec; box-shadow: none; backdrop-filter: blur(6px); }
+  :root[data-look="cls"] .cluebar .txt { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .03em; }
+  :root[data-look="cls"] .cluebar .dir, :root[data-look="cls"] .cluebar .len { color: #f9bf0c; }
+  :root[data-look="cls"] button { background: transparent; color: #f3f5ec; border: 1.5px solid #f3f5ec; box-shadow: none; font-family: 'Jost', sans-serif; font-weight: 500; letter-spacing: .08em; }
+  :root[data-look="cls"] button:active { transform: none; background: rgba(243,245,236,.12); }
+  :root[data-look="cls"] .cluebar button { border-color: #f3f5ec; color: #f3f5ec; }
+  :root[data-look="cls"] .sbox { background: transparent; border-color: #f3f5ec; color: #f3f5ec; }
+  :root[data-look="cls"] .hint, :root[data-look="cls"] p, :root[data-look="cls"] .slabel { color: #e8efe2; }
+</style>
+
+<div class="wrap" lang="da">
+  <header><h1 id="title"></h1><div class="issue" id="issue"></div></header>
+  <div class="cluebar" id="cluebar"><span class="dir" id="cdir">→</span><span class="txt" id="ctxt"></span><span class="len" id="clen"></span><button id="next" type="button" aria-label="Næste ord">Næste</button></div>
+  <div class="board"><div class="grid" id="grid" role="grid" aria-label="Krydsord"></div></div>
+  <div class="tools">
+    <button id="check" type="button">Tjek mine svar</button>
+    <button id="hint" type="button">Afslør et bogstav</button>
+    <button id="clear" type="button">Start forfra</button>
+    <button id="sound" type="button" aria-pressed="true">🔊 Lyd til</button>
+  </div>
+  <div class="status" id="status" aria-live="polite">Tryk på et felt og skriv. Tryk igen for at skifte retning.</div>
+  <section class="secret" id="secret" hidden><h2>Hemmelig besked</h2><div class="swords" id="swords"></div></section>
+</div>
+<input id="typer" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Skriv bogstav">
+<div class="win" id="win" hidden><div class="card"><h2>✦ Løst! ✦</h2><p id="winTxt">Alle felter er rigtige.</p><div class="msg" id="winMsg"></div><button id="winClose" type="button">Luk</button></div></div>
+<canvas id="fx" hidden></canvas>
+
+<script id="kryds-data" type="application/json">{{DATA}}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('kryds-data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const sol = decodeURIComponent(escape(atob(D.sol)));      // facit: ét tegn pr. felt, '.' for ikke-bogstav
+  const N = D.W * D.H;
+  if (D.look && D.look !== 'y2k') document.documentElement.dataset.look = D.look; // classic / cls
+  $('title').textContent = D.title; $('issue').textContent = D.issue;
+  if (D.logo) { const im = document.createElement('img'); im.className = 'logo'; im.src = D.logo; im.alt = D.title; $('title').replaceChildren(im); } // fx Club De Svedige-logoet
+  // Club De Svedige: toppen er kun logo + nummer (se CSS)
+
+  // --- tilstand (gemmes kun i denne browser) ---
+  const KEY = 'kryds-' + D.id;
+  const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } },
+                  set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} } };
+  const saved = store.get();
+  const fill = saved && saved.fill && saved.fill.length === N ? saved.fill : new Array(N).fill('');
+  const hinted = new Set(saved && saved.hinted || []);
+  const save = () => store.set({ fill, hinted: [...hinted] });
+
+  // ord pr. felt
+  const wordsAt = Array.from({ length: N }, () => ({}));
+  D.words.forEach((w, i) => w.cells.forEach(c => { wordsAt[c][w.dir] = i; }));
+  const secretAt = new Map();
+  if (D.secret) D.secret.forEach(word => word.forEach(s => { if (s.idx !== null) secretAt.set(s.idx, s.n); }));
+
+  const FX = `<div class="y2kfx"><i class="tint"></i><i class="veil"></i><i class="haze"></i><i class="rhine"></i><span class="spk" style="left:9%;top:13%;font-size:1.1em">✦</span><span class="spk" style="left:86%;top:17%;font-size:.7em">✦</span><span class="spk" style="left:79%;top:74%;font-size:1.3em">✦</span><span class="spk" style="left:15%;top:82%;font-size:.75em">✦</span><span class="spk" style="left:55%;top:9%;font-size:.55em">✦</span><span class="spk" style="left:92%;top:91%;font-size:.6em">✦</span><span class="spk" style="left:33%;top:42%;font-size:.45em">✦</span></div>`;
+  const esc = (s) => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  // teksten pakkes i ét element, så "___"-stregen flyder med teksten (ikke som en separat flex-klods)
+  // Lyd-ledetråd: "lyd:<id> valgfri tekst" → højttaler (i feltet) / Afspil-knap (i bjælken)
+  const isSnd = (c) => /^lyd:[a-z0-9]+/.test(c || '');
+  const sndId = (c) => c.slice(4).split(' ')[0];
+  const sndHint = (c) => c.replace(/^lyd:[a-z0-9]+\s*/, '');
+  const SPK = '<svg class="spk-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  const sndHTML = (c, bar) => bar ? `<span class="sndclue"><button type="button" class="play" aria-label="Afspil lyden">${SPK} Afspil lyd</button></span>` : SPK; // kun ikonet – lyden er ledetråden
+  const clueHTML = (c, bar) => isSnd(c) ? sndHTML(c, bar) : D.icons[c] ? `<img alt="" src="${D.icons[c]}">` : `<span>${esc(c || '').replace(/_{2,}/g, '<span class="blank"></span>')}</span>`;
+
+  // --- byg gitteret ---
+  const grid = $('grid');
+  const cellEls = new Array(N);
+  let cellPx = 40;
+  function sizeCells() {
+    const avail = grid.parentElement.clientWidth - 8;
+    cellPx = Math.max(30, Math.min(64, Math.floor(avail / D.W) - 1));
+    document.documentElement.style.setProperty('--cell', cellPx + 'px');
+    grid.style.gridTemplateColumns = `repeat(${D.W}, ${cellPx}px)`;
+  }
+  function build() {
+    grid.innerHTML = '';
+    let imgDone = false;
+    for (let i = 0; i < N; i++) {
+      const k = D.cells[i], r = (i / D.W) | 0, c = i % D.W;
+      if (k.t === 'I') {
+        if (imgDone) continue; imgDone = true;
+        const d = document.createElement('div');
+        d.className = 'imgcell ' + (D.image.filter || '');
+        d.style.gridColumn = `${c + 1} / span ${D.image.w}`; d.style.gridRow = `${r + 1} / span ${D.image.h}`;
+        d.innerHTML = D.image.src ? `<img alt="" src="${D.image.src}">` + (D.image.filter === 'f-y2k' ? (D.image.lite ? FX.replace('class="y2kfx"', 'class="y2kfx lite"') : FX) : '') : `<div class="cover">${esc(D.image.cover)}</div>`;
+        grid.appendChild(d); continue;
+      }
+      const d = document.createElement('div');
+      d.style.gridColumn = c + 1; d.style.gridRow = r + 1;
+      if (k.t === 'L') {
+        d.className = 'cell l' + (k.b ? (k.b.includes('A') ? ' ba' : '') + (k.b.includes('D') ? ' bd' : '') : ''); d.setAttribute('role', 'gridcell');
+        d.innerHTML = `<b></b>` + (secretAt.has(i) ? `<span class="n">${secretAt.get(i)}</span>` : '');
+        if (secretAt.has(i)) d.classList.add('sec');
+        d.addEventListener('click', () => tap(i));
+      } else if (k.t === 'C') {
+        d.className = 'cell c' + (k.inv ? ' inv' : (i % 3 === 0 ? ' alt' : ''));
+        for (const dir of ['A', 'D']) {
+          const wi = dir === 'A' ? k.a : k.d;
+          if (wi == null) continue;
+          const t = document.createElement('div');
+          t.className = 'ct ' + (dir === 'A' ? 'a' : 'd');
+          t.innerHTML = clueHTML(D.words[wi].clue);
+          if (isSnd(D.words[wi].clue)) t.classList.add('snd');
+          t.addEventListener('click', (e) => { e.stopPropagation(); select(D.words[wi].cells[0], dir); if (isSnd(D.words[wi].clue)) playSnd(sndId(D.words[wi].clue)); });
+          d.appendChild(t);
+        }
+      } else if (k.t === 'S') { d.className = 'cell dec'; d.textContent = D.look === 'cls' ? '' : '✦'; }
+      else d.className = 'cell f';
+      grid.appendChild(d); cellEls[i] = d;
+    }
+    paint(); fit();
+  }
+  // gør ledetrådsteksten så stor som muligt i feltet
+  // 1) hele ord, 2) dansk orddeling (TILSTRÆK-KELIGT), 3) brud hvor som helst – første trin der passer vinder
+  function fit() {
+    grid.querySelectorAll('.ct').forEach(t => {
+      const icon = t.querySelector('img') || (t.firstElementChild && t.firstElementChild.classList.contains('spk-ic'));
+      const over = () => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1;
+      const shrink = (min) => { let size = cellPx * (icon ? .4 : .19); t.style.fontSize = size + 'px'; while (over() && size > min) { size -= .3; t.style.fontSize = size + 'px'; } };
+      t.classList.remove('hy', 'brk');
+      shrink(Math.max(8, cellPx * .16));
+      if (over()) { t.classList.add('hy'); shrink(7); }
+      if (over()) { t.classList.add('brk'); shrink(6); }
+    });
+  }
+
+  // --- markering og skrivning ---
+  let sel = { idx: -1, dir: 'A' };
+  const curWord = () => { const m = wordsAt[sel.idx] || {}; return m[sel.dir] != null ? m[sel.dir] : m[sel.dir === 'A' ? 'D' : 'A']; };
+  function select(idx, dir) {
+    const m = wordsAt[idx];
+    if (!m) return;
+    sel = { idx, dir: m[dir] != null ? dir : (m.A != null ? 'A' : 'D') };
+    paint(); focusTyper();
+  }
+  function tap(i) {
+    if (sel.idx === i) { const m = wordsAt[i]; const other = sel.dir === 'A' ? 'D' : 'A'; if (m[other] != null) sel.dir = other; paint(); focusTyper(); }
+    else select(i, sel.dir);
+  }
+  function paint() {
+    const wi = curWord();
+    const w = wi != null ? D.words[wi] : null;
+    const inWord = new Set(w ? w.cells : []);
+    for (let i = 0; i < N; i++) {
+      const el = cellEls[i]; if (!el) continue;
+      if (D.cells[i].t === 'L') {
+        el.querySelector('b').textContent = fill[i];
+        el.classList.toggle('word', inWord.has(i));
+        el.classList.toggle('cur', i === sel.idx);
+        el.classList.toggle('hinted', hinted.has(i));
+      } else if (D.cells[i].t === 'C') el.classList.toggle('on', !!w && w.clueIdx === i);
+    }
+    if (w) {
+      $('cdir').textContent = w.dir === 'A' ? '→' : '↓';
+      $('ctxt').innerHTML = clueHTML(w.clue, true);
+      $('clen').textContent = w.cells.length + ' bogst.';
+    }
+    paintSecret();
+  }
+  function paintSecret() {
+    if (!D.secret) return;
+    $('secret').hidden = false;
+    $('swords').innerHTML = D.secret.map(word => `<div class="sword">${word.map(s => `<div class="sbox">${s.idx !== null ? esc(fill[s.idx] || '') : ''}<span>${s.n}</span></div>`).join('')}</div>`).join('');
+  }
+  const typer = $('typer');
+  function focusTyper() { try { typer.focus({ preventScroll: true }); } catch { typer.focus(); } }
+  function move(step) {
+    const w = D.words[curWord()]; if (!w) return;
+    const p = w.cells.indexOf(sel.idx) + step;
+    if (p >= 0 && p < w.cells.length) sel.idx = w.cells[p];
+  }
+  let put = function (ch) {
+    if (sel.idx < 0) return;
+    fill[sel.idx] = ch; hinted.delete(sel.idx);
+    cellEls[sel.idx].classList.remove('wrong');
+    move(1); save(); paint(); maybeWon();
+  };
+  function back() {
+    if (sel.idx < 0) return;
+    if (!fill[sel.idx]) move(-1);
+    fill[sel.idx] = ''; save(); paint();
+  }
+  const VALID = /^[A-ZÆØÅ]$/;
+  const norm = (ch) => { ch = ch.toUpperCase(); return ({ 'Ä': 'Æ', 'Ö': 'Ø', 'É': 'E', 'Ü': 'Y' })[ch] || ch; };
+  typer.addEventListener('input', () => {
+    const v = typer.value; typer.value = '';
+    for (const ch of v) { const c = norm(ch); if (VALID.test(c)) put(c); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (sel.idx < 0 || e.metaKey || e.ctrlKey) return;
+    if (e.key === 'Backspace') { e.preventDefault(); back(); return; }
+    const arrows = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] };
+    if (arrows[e.key]) {
+      e.preventDefault();
+      const [dr, dc] = arrows[e.key]; let r = (sel.idx / D.W) | 0, c = sel.idx % D.W;
+      do { r += dr; c += dc; } while (r >= 0 && r < D.H && c >= 0 && c < D.W && D.cells[r * D.W + c].t !== 'L');
+      if (r >= 0 && r < D.H && c >= 0 && c < D.W) select(r * D.W + c, dr ? 'D' : 'A');
+      return;
+    }
+    if (document.activeElement !== typer && e.key.length === 1) { const c = norm(e.key); if (VALID.test(c)) { e.preventDefault(); put(c); } }
+  });
+  // Afspil lyd-ledetråd. Safari kræver, at lydmotoren låses op INDE i selve trykket, så:
+  // 1) Web Audio låses op ved første tryk overhovedet, 2) klippene afkodes på forhånd,
+  // 3) <audio> prøves først (spiller også med iPhonens lydløs-knap), og starter den ikke inden 0,6 s, tager Web Audio over.
+  let sndEl = null, sndSrc = null, sndTimer = 0, sndCtx = null;
+  const sndBuf = {};
+  const getCtx = () => { if (!sndCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { sndCtx = new AC(); } catch { return null; } } return sndCtx; };
+  function unlockSnd() {
+    const c = getCtx(); if (!c) return;
+    if (c.state !== 'running') { try { c.resume(); const b = c.createBufferSource(); b.buffer = c.createBuffer(1, 1, 22050); b.connect(c.destination); b.start(0); } catch {} }
+  }
+  ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, unlockSnd, { capture: true, passive: true }));
+  function decodeSnd(id) {
+    const c = getCtx(), d = D.sounds && D.sounds[id]; if (!c || !d || sndBuf[id]) return;
+    try { const bin = atob(d.split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      c.decodeAudioData(u.buffer, (b) => { sndBuf[id] = b; }, () => {}); } catch {}
+  }
+  function sndState(on, txt) {
+    document.body.classList.toggle('snd-playing', on);
+    const b = document.querySelector('.cluebar .play'); if (b) b.lastChild.textContent = ' ' + (txt || (on ? 'Spiller …' : 'Afspil lyd'));
+  }
+  function stopSnd() {
+    clearTimeout(sndTimer);
+    if (sndEl) { try { sndEl.pause(); } catch {} sndEl = null; }
+    if (sndSrc) { try { sndSrc.stop(); } catch {} sndSrc = null; }
+  }
+  function playBuf(id) {
+    const c = getCtx(), b = sndBuf[id]; if (!c || !b) return false;
+    try { if (c.state !== 'running') c.resume(); const src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); sndSrc = src; sndState(true);
+      src.onended = () => { if (sndSrc === src) { sndSrc = null; sndState(false); } }; return true; } catch { return false; }
+  }
+  function playSnd(id) {
+    const d = D.sounds && D.sounds[id]; if (!d) return;
+    unlockSnd(); stopSnd(); decodeSnd(id);
+    let started = false;
+    const a = new Audio(); sndEl = a; a.preload = 'auto'; a.src = d;
+    a.onplaying = () => { started = true; sndState(true); };
+    a.onended = () => { if (sndEl === a) { sndEl = null; sndState(false); } };
+    const fallback = () => { if (started || sndEl !== a) return; try { a.pause(); } catch {} sndEl = null; if (!playBuf(id)) sndState(false, 'Tryk igen'); };
+    try { const p = a.play(); if (p && p.catch) p.catch(fallback); } catch { fallback(); }
+    sndTimer = setTimeout(fallback, 600);
+  }
+  // afkod klippene, så de er klar til første tryk
+  if (D.sounds) setTimeout(() => Object.keys(D.sounds).forEach(decodeSnd), 300);
+  $('ctxt').addEventListener('click', (e) => { if (!e.target.closest('.play')) return; const wi = curWord(); if (wi != null && isSnd(D.words[wi].clue)) playSnd(sndId(D.words[wi].clue)); focusTyper(); });
+  $('next').addEventListener('click', () => {
+    const wi = curWord(); const nx = D.words[((wi == null ? -1 : wi) + 1) % D.words.length];
+    sel = { idx: nx.cells[0], dir: nx.dir }; paint(); focusTyper();
+  });
+
+  // --- tjek, hjælp, forfra ---
+  $('check').addEventListener('click', () => {
+    let wrong = 0, empty = 0;
+    for (let i = 0; i < N; i++) if (D.cells[i].t === 'L') {
+      if (!fill[i]) empty++;
+      else if (fill[i] !== sol[i]) { wrong++; cellEls[i].classList.add('wrong'); }
+    }
+    $('status').textContent = wrong ? `${wrong} bogstav${wrong > 1 ? 'er' : ''} er forkert${wrong > 1 ? 'e' : ''} (markeret med rødt).` + (empty ? ` ${empty} felter mangler.` : '')
+      : empty ? `Alt hvad du har skrevet er rigtigt. ${empty} felter mangler.` : 'Alt er rigtigt!';
+    maybeWon();
+  });
+  $('hint').addEventListener('click', () => {
+    let i = sel.idx;
+    if (i < 0 || fill[i] === sol[i]) { const w = D.words[curWord()]; i = w ? w.cells.find(c => fill[c] !== sol[c]) : undefined; }
+    if (i == null || i < 0) { i = [...Array(N).keys()].find(c => D.cells[c].t === 'L' && fill[c] !== sol[c]); }
+    if (i == null) return;
+    fill[i] = sol[i]; hinted.add(i); cellEls[i].classList.remove('wrong'); save(); paint(); maybeWon();
+  });
+  let armed = false;
+  $('clear').addEventListener('click', () => {
+    if (!armed) { armed = true; $('clear').textContent = 'Tryk igen for at slette'; setTimeout(() => { armed = false; $('clear').textContent = 'Start forfra'; }, 3000); return; }
+    armed = false; $('clear').textContent = 'Start forfra';
+    fill.fill(''); hinted.clear(); grid.querySelectorAll('.wrong').forEach(e => e.classList.remove('wrong')); save(); paint();
+    $('status').textContent = 'Krydset er tømt.';
+  });
+
+  // --- lyd i Y2K-stil (syntetiseret i browseren, ingen lydfiler) ---
+  let soundOn = true;
+  try { soundOn = localStorage.getItem('kryds-lyd') !== 'off'; } catch {}
+  const paintSound = () => { $('sound').textContent = soundOn ? '🔊 Lyd til' : '🔇 Lyd fra'; $('sound').setAttribute('aria-pressed', String(soundOn)); };
+  paintSound();
+  $('sound').addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('kryds-lyd', soundOn ? 'on' : 'off'); } catch {} paintSound(); if (soundOn) blip(); });
+  let ac = null;
+  const audio = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } } if (ac.state === 'suspended') ac.resume(); return ac; };
+  function tone(freq, start, dur, type = 'square', vol = .06) {
+    const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + start;
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + .02);
+  }
+  function blip() { if (soundOn) tone(1320, 0, .05, 'triangle', .035); }          // lille tastetone, som en gammel mobil
+  function fanfare() {                                                              // chiptune-fanfare + glitter-klokker
+    if (!soundOn) return;
+    const notes = [523, 659, 784, 1047, 784, 1047, 1319, 1568];
+    notes.forEach((f, i) => tone(f, i * .11, .16, 'square', .05));
+    tone(2093, .95, .6, 'triangle', .05);
+    for (let i = 0; i < 14; i++) tone(1800 + Math.random() * 2600, 1.1 + i * .07, .25, 'sine', .03);
+  }
+  const hadPut = put;
+  put = (ch) => { blip(); hadPut(ch); };
+
+  // --- løst! ---
+  let celebrated = false;
+  function maybeWon() {
+    for (let i = 0; i < N; i++) if (D.cells[i].t === 'L' && fill[i] !== sol[i]) return;
+    if (celebrated) return; celebrated = true;
+    const msg = D.secret ? D.secret.map(w => w.map(s => s.ch).join('')).join(' ') : '';
+    $('winMsg').innerHTML = [...msg].map((ch, i) => `<span class="${ch === ' ' ? 'sp' : ''}" style="animation-delay:${.6 + i * .12}s">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
+    $('winTxt').textContent = D.secret ? 'Alle felter er rigtige. Den hemmelige besked er:' : 'Alle felter er rigtige.';
+    $('win').hidden = false; fanfare(); confetti();
+  }
+  $('winClose').addEventListener('click', () => { $('win').hidden = true; });
+  // glimmer-konfetti: stjerner, hjerter, strimler og blinkende glitter, i bølger
+  function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cv = $('fx'); cv.hidden = false; const ctx = cv.getContext('2d');
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.scale(dpr, dpr);
+    const W = innerWidth, H = innerHeight;
+    const cols = D.look === 'cls' ? ['#f9bf0c', '#ffffff', '#0a84ab', '#f9bf0c', '#7fd0ea', '#ffffff'] : ['#ff4fa3', '#c9a7ff', '#9fdcff', '#ffffff', '#fff6a8', '#ff8cc6'];
+    const kinds = ['star', 'heart', 'strip', 'glit', 'glit', 'star'];
+    const ps = [];
+    const burst = (x, y, n, power) => { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = power * (.4 + Math.random());
+      ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * .6, r: 4 + Math.random() * 6, c: cols[(Math.random() * cols.length) | 0],
+        k: kinds[(Math.random() * kinds.length) | 0], a: Math.random() * 6, va: (Math.random() - .5) * .3, life: 0, tw: Math.random() * 6 }); } };
+    burst(W / 2, H * .45, 160, 11);
+    setTimeout(() => { burst(W * .2, H * .7, 90, 9); burst(W * .8, H * .7, 90, 9); }, 450);
+    setTimeout(() => { burst(W / 2, H * .3, 120, 10); }, 1100);
+    const star = (r) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); };
+    const heart = (r) => { ctx.beginPath(); ctx.moveTo(0, r * .35); ctx.bezierCurveTo(-r * 1.2, -r * .4, -r * .4, -r * 1.2, 0, -r * .45); ctx.bezierCurveTo(r * .4, -r * 1.2, r * 1.2, -r * .4, 0, r * .35); ctx.fill(); };
+    let t = 0;
+    (function frame() {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        p.vy += .18; p.vx *= .99; p.vy *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; p.life++;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c;
+        ctx.globalAlpha = p.k === 'glit' ? .45 + .55 * Math.abs(Math.sin(p.tw + p.life * .25)) : 1;
+        if (p.k === 'star') { ctx.shadowColor = p.c; ctx.shadowBlur = 8; star(p.r); }
+        else if (p.k === 'heart') heart(p.r);
+        else if (p.k === 'strip') ctx.fillRect(-p.r, -p.r / 4, p.r * 2, p.r / 2);
+        else { ctx.shadowColor = '#fff'; ctx.shadowBlur = 6; ctx.beginPath(); ctx.arc(0, 0, p.r / 3, 0, 7); ctx.fill(); }
+        ctx.restore();
+      }
+      if (++t < 420) requestAnimationFrame(frame); else { cv.hidden = true; ctx.setTransform(1, 0, 0, 1, 0, 0); }
+    })();
+  }
+
+  sizeCells(); build();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  const first = D.words[0]; if (first) { sel = { idx: first.cells[0], dir: first.dir }; paint(); }
+  addEventListener('resize', () => { const old = cellPx; sizeCells(); if (old !== cellPx) { paint(); fit(); } });
+})();
+</script>
