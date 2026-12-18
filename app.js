@@ -6,7 +6,7 @@
     intern: 'Interne jokes (Thea)', sunelouise: 'Sune & Louise (interne jokes)', kbh: 'København & bagerier', kaffe: 'Kaffe', bøger: 'Bøger & romantasy',
     etymologi: 'Etymologi', gossip: 'Celeb-gossip', pop: 'Popkultur', slang: 'Slang & Gen Z',
     film: 'Film', ordsprog: 'Ordsprog & udtryk', citater: 'Filmcitater', titler: 'Titler med hul', navne: 'Kendisnavne', logoer: 'Logoer', viden: 'Almen viden', y2k: 'Y2K (1997–2008)', reality: 'Reality-tv', astro: 'Astrologi', mode: 'Mode & skønhed', barnetv: 'Nostalgisk børne-tv', hovedstader: 'Hovedstæder', rejser: 'Rejser', historie: 'Danmarkshistorie', sten: 'Sten & geologi', natur: 'Natur', fransk: 'Fransk køkken',
-    spicy: '🌶️ Spicy', vin: 'Vin', kunst: 'Kunst & museer', musical: 'Musicals & teater', wellness: 'Wellness & self-care', planter: 'Stueplanter', medicin: 'Medicin & sygdom',
+    spicy: '🌶️ Spicy', vin: 'Vin', kunst: 'Kunst & museer', musical: 'Musicals & teater', wellness: 'Wellness & self-care', planter: 'Stueplanter', medicin: 'Medicin & sygdom', jul: '🎄 Jul',
     danskpop: 'Dansk pop', braetspil: 'Brætspil & spil', fastfood: 'Fastfood & slik',
     lyde: '🔊 Lydklip',
     fyld: 'Basisord',
@@ -126,7 +126,7 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
   }
   if (!/Film:/.test($('profile').value)) $('profile').value = $('profile').value.replace(/(\n- Rejser)/, '\n- Film: Harry Potter, Shrek, Love Actually, Pretty Woman, Batman Begins, The Dark Knight, Ringenes Herre, Casablanca, Grand Budapest Hotel, Løvernes Konge, National Treasure, Bjørnebrødre, Mus i eget hus, Monsters, Inc., Familien Addams, Inception, When Harry Met Sally, Interstellar, How to Lose a Guy in 10 Days$1');
   if (!saved.filterReset && saved.ifilter === 'f-blue') $('ifilter').value = ''; // billeder i originale farver som standard
-  if (!saved.y2kFx && ($('theme').value || 'y2k') === 'y2k') $('ifilter').value = 'f-y2k'; // Y2K glitter som standard
+  if (!saved.y2kFx && ['y2k', 'y2kjul'].includes($('theme').value || 'y2k')) $('ifilter').value = 'f-y2k'; // Y2K glitter som standard
   if (!saved.grid1216) { $('W').value = 12; $('H').value = 16; $('iw').value = 5; $('ih').value = 5; $('iside').value = 'left'; } // 12×16 er standard: tættere fyld, færre småord
   if (!saved.fillOff) $('useFill').checked = false; // fyldord uden ledetråd er slået fra som standard (Theas feedback)
   $('apikey').value = store.get('apikey', '');
@@ -168,12 +168,12 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
     for (const [k, e] of Object.entries(extra)) if (!inBankC.has(k)) counts[e.cat] = (counts[e.cat] || 0) + 1; // dine tilføjede ord
     const chosen = saved.cats || [...R.cats];
     // nye kategorier slås til første gang de dukker op
-    const NEW = ['ordsprog', 'citater', 'navne', 'titler', 'logoer', 'viden', 'y2k', 'reality', 'astro', 'mode', 'barnetv', 'hovedstader', 'lyde', 'spicy', 'vin', 'kunst', 'musical', 'wellness', 'planter', 'medicin'].concat(saved.filmAdded ? [] : ['film']);
+    const NEW = ['ordsprog', 'citater', 'navne', 'titler', 'logoer', 'viden', 'y2k', 'reality', 'astro', 'mode', 'barnetv', 'hovedstader', 'lyde', 'spicy', 'vin', 'kunst', 'musical', 'wellness', 'planter', 'medicin', 'jul'].concat(saved.filmAdded ? [] : ['film']);
     const known = saved.knownCats || Object.keys(CATS).filter(k => !NEW.includes(k));
     const otherJokes = (k) => (k === 'sunelouise' && WHO !== 'sunelouise') || (k === 'intern' && WHO !== 'thea') // andres interne jokes slås aldrig til af sig selv
       || (WHO === 'thea' && ['danskpop', 'braetspil', 'fastfood'].includes(k));                                 // Sune & Louise-emner
     if (saved.cats) for (const k of Object.keys(CATS)) if (!known.includes(k) && !chosen.includes(k) && !otherJokes(k)) chosen.push(k);
-    if (!saved.cats && WHO === 'thea') chosen.push('ordsprog', 'citater', 'navne', 'titler', 'logoer', 'viden', 'y2k', 'reality', 'astro', 'mode', 'barnetv', 'hovedstader', 'lyde', 'spicy', 'vin', 'kunst', 'musical', 'wellness', 'planter', 'medicin');
+    if (!saved.cats && WHO === 'thea') chosen.push('ordsprog', 'citater', 'navne', 'titler', 'logoer', 'viden', 'y2k', 'reality', 'astro', 'mode', 'barnetv', 'hovedstader', 'lyde', 'spicy', 'vin', 'kunst', 'musical', 'wellness', 'planter', 'medicin', 'jul');
     $('cats').innerHTML = Object.entries(CATS).filter(([k]) => k !== 'fyld').map(([k, label]) =>
       `<label class="chk"><input type="checkbox" value="${k}" ${chosen.includes(k) ? 'checked' : ''}> ${label} <small>${counts[k] || 0}</small></label>`).join('');
     $('cats').querySelectorAll('input').forEach(i => i.onchange = saveSettings);
@@ -219,7 +219,7 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
       return key.length >= 3 ? null : { cl, weight: weight * 0.03 };
     };
     for (const w of base) {
-      const POPCATS = ['pop', 'gossip', 'film', 'slang', 'y2k', 'reality', 'astro', 'mode', 'barnetv', 'spicy'];
+      const POPCATS = ['pop', 'gossip', 'film', 'slang', 'y2k', 'reality', 'astro', 'mode', 'barnetv', 'spicy', 'jul'];
       const weight = w.category === 'fyld' ? 0.7 : !cats.has(w.category) ? 1.5 : HIGH.includes(w.category) ? 40 : POPCATS.includes(w.category) ? 30 : 12;
       const key = G.normalize(w.answer);
       const all = [...w.clues, ...((extra[key] && extra[key].clues) || []), ...(learned[key] ? [learned[key]] : [])]
@@ -508,7 +508,7 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
   }
   function sheet(k, cellPx, facit) {
     const el = document.createElement('div');
-    el.className = 'sheet ' + $('theme').value + (facit ? ' facit' : '');
+    el.className = 'sheet ' + ($('theme').value === 'y2kjul' ? 'y2k y2kjul' : $('theme').value) + (facit ? ' facit' : '');
     el.innerHTML = $('theme').value === 'cls'
       ? `<div class="masthead clshead"><img class="clslogo" src="assets/club-de-svedige.png" alt="Club De Svedige"><div class="issue">${facit ? 'Facit' : esc($('issue').value)}</div></div>`
       : `<div class="masthead">
@@ -586,19 +586,19 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
       } else {
         d.className = 'cell deco';
         d.style.fontSize = cellPx * 0.4 + 'px';
-        d.textContent = { y2k: '✦', cls: '' }[$('theme').value] ?? '★';
+        d.textContent = { y2k: '✦', y2kjul: '❄', cls: '' }[$('theme').value] ?? '★';
       }
       grid.appendChild(d);
     });
     el.appendChild(grid);
     if (k.secret && k.secret.words.length) {
-      const box = ['cls', 'y2k'].includes($('theme').value) && !facit ? Math.min(cellPx * 0.82, 40) : Math.min(cellPx * (facit ? 1 : 0.62), 34);
+      const box = ['cls', 'y2k', 'y2kjul'].includes($('theme').value) && !facit ? Math.min(cellPx * 0.82, 40) : Math.min(cellPx * (facit ? 1 : 0.62), 34);
       el.insertAdjacentHTML('beforeend', `<div class="secret">${facit ? '' : '<div class="slabel">Hemmelig besked</div>'}<div class="swords">${
         k.secret.words.map(w => `<div class="sword">${w.map(s => `<div class="sbox" style="width:${box}px;height:${box}px;font-size:${box * 0.55}px">${facit ? s.ch : ''}<span>${s.n}</span></div>`).join('')}</div>`).join('')
       }</div></div>`);
     }
     const gridW = k.W * cellPx + (k.W + 1);
-    el.insertAdjacentHTML('beforeend', `<div class="footer"${['cls', 'y2k'].includes($('theme').value) ? ` style="width:${gridW}px"` : ''}><span>${esc($('title').value)}</span><span>${facit ? 'Ingen snyd, ' + esc(R.name) : ({ y2k: '♡ Løs med glitterpen ♡', cls: 'Løses bedst ved poolen' }[$('theme').value] || 'Løs med kuglepen ✎')}</span></div>`);
+    el.insertAdjacentHTML('beforeend', `<div class="footer"${['cls', 'y2k', 'y2kjul'].includes($('theme').value) ? ` style="width:${gridW}px"` : ''}><span>${esc($('title').value)}</span><span>${facit ? 'Ingen snyd, ' + esc(R.name) : ({ y2k: '♡ Løs med glitterpen ♡', y2kjul: '❄ Løs med gløgg i hånden ❄', cls: 'Løses bedst ved poolen' }[$('theme').value] || 'Løs med kuglepen ✎')}</span></div>`);
     return el;
   }
 

@@ -207,6 +207,20 @@
   .y2k .footer span:last-child { color: var(--pink); }
   .y2k .footer { left: 50%; right: auto; transform: translateX(-50%); margin-left: auto; margin-right: auto; } /* lige så bred som gitteret */
   @media print { .y2k .footer { transform: none; } }
+  /* ---------- Y2K Jul (bygger oven på Y2K: arket får både .y2k og .y2kjul) ---------- */
+  .y2kjul { --ink: #13324a; --clue: #e6f7ee; --pink: #e3173e; --baby: #bfe9ff; --lilac: #1f9a5c; --gold: #ffd84d; }
+  .y2kjul .masthead::after { height: 1.6mm; background: repeating-linear-gradient(-45deg, var(--pink) 0 1.6mm, #fff 1.6mm 3.2mm, var(--lilac) 3.2mm 4.8mm, #fff 4.8mm 6.4mm); }
+  .y2kjul .masthead .logo { background: linear-gradient(180deg, #fff 0%, #e7ecf3 30%, #8a98ab 50%, #f8fbff 56%, #c3cedb 80%, #fff 100%); -webkit-background-clip: text; background-clip: text; }
+  .y2kjul .masthead .logo::before { content: '❄ '; color: #3aa7e0; }
+  .y2kjul .masthead .issue { background: linear-gradient(90deg, var(--pink), #b8102f 50%, var(--lilac)); }
+  .y2kjul .grid { box-shadow: 0 0 0 1.2mm #fff, 0 0 0 2.4mm var(--pink); }
+  .y2kjul .cell.clue:nth-child(3n) { background: #ffe3e8; }
+  .y2kjul .cell.clue.inv { background: var(--lilac); }
+  .y2kjul .cell.frame { background: repeating-linear-gradient(135deg, #fff 0 1.2mm, #ffdfe5 1.2mm 1.7mm); }
+  .y2kjul .cell.deco { background: radial-gradient(circle at 30% 25%, #ff6b86, var(--pink) 45%, #a80d2c); }
+  .y2kjul .imgcell { background: linear-gradient(135deg, var(--pink), #fff 50%, var(--lilac)); }
+  .y2kjul .secret .sword { box-shadow: .6mm .6mm 0 var(--lilac); }
+  .y2kjul .footer span:last-child { color: var(--lilac); }
   /* Club De Svedige: rolig top (logo + nummer + én stribe), smal sportsskrift, lysegrønne ledetrådsfelter, solgule fyldfelter, dobbelt ramme */
   .cls { --ink: #0b3a26; --green: #0b5a3a; --sun: #f9bf0c; --blue: #0a84ab; --line: #0b5a3a; --clue: #e6f0ea; }
   .cls .masthead.clshead { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2mm; border-bottom: 0; position: relative; padding-bottom: 4mm; margin-bottom: 6mm; text-align: center; }
@@ -279,7 +293,7 @@
       <fieldset>
         <legend>Forside</legend>
         <label>Kryds til</label><select id="recipient"><option value="thea">Thea ♡</option><option value="sunelouise">Sune &amp; Louise ☀</option></select>
-        <label>Designtema</label><select id="theme"><option value="y2k">Y2K ✦ chrome, pink &amp; babyblå</option><option value="cls">Club De Svedige (Club La Santa-stil)</option><option value="classic">Klassisk (POP KRYDS sort/hvid)</option></select>
+        <label>Designtema</label><select id="theme"><option value="y2k">Y2K ✦ chrome, pink &amp; babyblå</option><option value="y2kjul">Y2K Jul ❄ slikstok-rød, gran-grøn &amp; sne</option><option value="cls">Club De Svedige (Club La Santa-stil)</option><option value="classic">Klassisk (POP KRYDS sort/hvid)</option></select>
         <label>Sværhedsgrad</label><select id="level"><option value="svaer" selected>Svær – flere aha-ledetråde</option><option value="mellem">Mellem</option><option value="let">Let</option></select>
         <label>🔊 Lydklip pr. kryds</label><select id="nSounds"><option value="2-3" selected>2–3</option><option value="3">3</option><option value="2">2</option><option value="1">1</option><option value="0">Ingen</option></select>
         <label>Titel</label><input type="text" id="title" value="Theas Kryds">

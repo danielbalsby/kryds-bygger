@@ -210,6 +210,43 @@
   :root[data-look="cls"] .cluebar button { border-color: #f3f5ec; color: #f3f5ec; }
   :root[data-look="cls"] .sbox { background: transparent; border-color: #f3f5ec; color: #f3f5ec; }
   :root[data-look="cls"] .hint, :root[data-look="cls"] p, :root[data-look="cls"] .slabel { color: #e8efe2; }
+
+  /* ---------- Y2K Jul: Y2K-chrome og boble-skrift i juledragt – slikstok-rød, gran-grøn, frost-blå, guld og glimmersne ---------- */
+  :root[data-look="y2kjul"] { --ink: #13324a; --bg: #fff4f6; --clue: #e6f7ee; --clue2: #ffe3e8; --frame: #fff7f8; --word: #fff0b3; --cur: #c4ecff;
+    --pink: #e3173e; --lilac: #1f9a5c; --baby: #bfe9ff; --wrong: #e3173e; --hint: #ffd84d; }
+  :root[data-look="y2kjul"] body {
+    background:
+      radial-gradient(circle at 12% 18%, #fff 0 2px, transparent 3px) 0 0 / 120px 120px,
+      radial-gradient(circle at 70% 60%, #fff 0 1.5px, transparent 2.5px) 0 0 / 80px 80px,
+      radial-gradient(circle at 40% 85%, #fff 0 2.5px, transparent 3.5px) 0 0 / 190px 190px,
+      radial-gradient(circle at 85% 30%, #ffd84d 0 1px, transparent 2px) 0 0 / 150px 150px,
+      linear-gradient(170deg, #ffe1e7 0%, #fff4f6 30%, #e3f6ff 62%, #e2f7ea 100%) fixed;
+  }
+  :root[data-look="y2kjul"] header::after { height: 6px; background: repeating-linear-gradient(-45deg, #e3173e 0 8px, #fff 8px 16px, #1f9a5c 16px 24px, #fff 24px 32px); }
+  :root[data-look="y2kjul"] h1 { background: linear-gradient(180deg, #fff 0%, #e7ecf3 30%, #8a98ab 50%, #f8fbff 56%, #c3cedb 80%, #fff 100%);
+    -webkit-background-clip: text; background-clip: text; filter: drop-shadow(2px 2px 0 #e3173e); }
+  :root[data-look="y2kjul"] header h1::after { content: ' ❄'; color: #3aa7e0; }
+  :root[data-look="y2kjul"] .issue { background: linear-gradient(90deg, #e3173e, #b8102f 50%, #1f9a5c); }
+  :root[data-look="y2kjul"] .grid { background: repeating-linear-gradient(-45deg, #e3173e 0 9px, #fff 9px 18px); box-shadow: 0 0 0 2px var(--ink), 0 8px 30px rgba(227, 23, 62, .28), 0 0 0 7px rgba(255,216,77,.35); }
+  :root[data-look="y2kjul"] .cell.f { background: repeating-linear-gradient(135deg, #fff 0 5px, #ffdfe5 5px 7px); }
+  :root[data-look="y2kjul"] .cell.dec { background: radial-gradient(circle at 30% 25%, #ff6b86, #e3173e 45%, #a80d2c); color: #fff; text-shadow: 0 0 4px rgba(255,255,255,.9); }
+  :root[data-look="y2kjul"] .cell.c.inv { background: #1f9a5c; }
+  :root[data-look="y2kjul"] .imgcell { background: linear-gradient(135deg, #e3173e, #fff 50%, #1f9a5c); }
+  :root[data-look="y2kjul"] button { background: linear-gradient(180deg, #ffffff 0%, #fff0f2 45%, #ffc2cd 55%, #ffe1e6 100%); box-shadow: 3px 3px 0 #1f9a5c, inset 0 2px 0 rgba(255,255,255,.9); }
+  :root[data-look="y2kjul"] button:active { box-shadow: 1px 1px 0 #1f9a5c; }
+  :root[data-look="y2kjul"] .cluebar { background: linear-gradient(180deg, #1d4766 0%, #13324a 55%, #0b2133 100%); box-shadow: 0 0 0 2px #ffd84d, 0 8px 24px rgba(19, 50, 74, .3); }
+  :root[data-look="y2kjul"] .cluebar .dir { color: #ffd84d; }
+  :root[data-look="y2kjul"] .cluebar button { background: transparent; box-shadow: none; }
+  :root[data-look="y2kjul"] .sword { box-shadow: 3px 3px 0 #1f9a5c; }
+  :root[data-look="y2kjul"] .sbox { background: linear-gradient(135deg, #fff 0%, #ffe3e8 45%, #e3f6ff 100%); }
+  :root[data-look="y2kjul"] .win { background: rgba(19, 50, 74, .55); }
+  :root[data-look="y2kjul"] .win .card { box-shadow: 6px 6px 0 #1f9a5c; }
+  :root[data-look="y2kjul"] .win h2 { background-image: linear-gradient(90deg, #e3173e, #ffd84d, #1f9a5c, #bfe9ff, #ff8fa3, #e3173e); }
+  :root[data-look="y2kjul"] .win::before { background: radial-gradient(circle, #fff 0%, #ffe3e8 35%, rgba(191,233,255,.6) 60%, transparent 80%); }
+  @keyframes snow { to { transform: translateY(110vh) rotate(200deg); } }
+  :root[data-look="y2kjul"] .wrap { position: relative; z-index: 1; }
+  .sne { position: fixed; top: -2em; pointer-events: none; color: #fff; text-shadow: 0 0 4px #9fcbe6; z-index: 0; animation: snow linear infinite; }
+  @media (prefers-reduced-motion: reduce) { .sne { display: none; } }
 </style>
 
 <div class="wrap" lang="da">
@@ -240,6 +277,14 @@
   $('title').textContent = D.title; $('issue').textContent = D.issue;
   if (D.logo) { const im = document.createElement('img'); im.className = 'logo'; im.src = D.logo; im.alt = D.title; $('title').replaceChildren(im); } // fx Club De Svedige-logoet
   // Club De Svedige: toppen er kun logo + nummer (se CSS)
+  if (D.look === 'y2kjul') { // Y2K Jul: stille snefald bag krydset og jule-glimt i vinderkortet
+    document.querySelector('.win h2').textContent = '❄ Løst! ❄';
+    const fr = document.createDocumentFragment();
+    for (let i = 0; i < 18; i++) { const f = document.createElement('span'); f.className = 'sne'; f.textContent = i % 3 ? '•' : '❄';
+      f.style.cssText = `left:${(i * 37 + 11) % 100}%;font-size:${i % 3 ? 6 + (i % 4) * 2 : 12 + (i % 5) * 3}px;opacity:${.5 + (i % 4) * .12};animation-duration:${9 + (i * 7) % 11}s;animation-delay:-${(i * 13) % 17}s`;
+      fr.appendChild(f); }
+    document.body.appendChild(fr);
+  }
 
   // --- tilstand (gemmes kun i denne browser) ---
   const KEY = 'kryds-' + D.id;
@@ -309,7 +354,7 @@
           t.addEventListener('click', (e) => { e.stopPropagation(); select(D.words[wi].cells[0], dir); if (isSnd(D.words[wi].clue)) playSnd(sndId(D.words[wi].clue)); });
           d.appendChild(t);
         }
-      } else if (k.t === 'S') { d.className = 'cell dec'; d.textContent = D.look === 'cls' ? '' : '✦'; }
+      } else if (k.t === 'S') { d.className = 'cell dec'; d.textContent = D.look === 'cls' ? '' : D.look === 'y2kjul' ? '❄' : '✦'; }
       else d.className = 'cell f';
       grid.appendChild(d); cellEls[i] = d;
     }
@@ -523,7 +568,7 @@
     const dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.scale(dpr, dpr);
     const W = innerWidth, H = innerHeight;
-    const cols = D.look === 'cls' ? ['#f9bf0c', '#ffffff', '#0a84ab', '#f9bf0c', '#7fd0ea', '#ffffff'] : ['#ff4fa3', '#c9a7ff', '#9fdcff', '#ffffff', '#fff6a8', '#ff8cc6'];
+    const cols = D.look === 'cls' ? ['#f9bf0c', '#ffffff', '#0a84ab', '#f9bf0c', '#7fd0ea', '#ffffff'] : D.look === 'y2kjul' ? ['#e3173e', '#ffffff', '#1f9a5c', '#ffd84d', '#bfe9ff', '#ff8fa3'] : ['#ff4fa3', '#c9a7ff', '#9fdcff', '#ffffff', '#fff6a8', '#ff8cc6'];
     const kinds = ['star', 'heart', 'strip', 'glit', 'glit', 'star'];
     const ps = [];
     const burst = (x, y, n, power) => { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = power * (.4 + Math.random());

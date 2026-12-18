@@ -2172,4 +2172,59 @@ WOK|Asiatisk stegepande
 PANDEKAGE|Tynd og sød på panden
 ISVAFFEL|Sprød kegle til is
 SOFTICE|Is fra maskine
+## jul
+JULEMAND|Ho ho ho-mand|Kører i kane fra Grønland|!Coca-Colas reklamestjerne fra 1931
+RISALAMANDE|Dessert med kirsebærsauce|!Fransk-klingende ret, der slet ikke er fransk
+MANDELGAVE|Præmie for den hele mandel|!Gaven, der kræver tålmodig spisning
+RISENGRØD|Nissens livret|!Får en klat smør i midten
+GLØGG|Varm, krydret juledrik|!Rosiner og mandler i glasset
+ÆBLESKIVER|Kugler fra pandens huller|!Uden æbler, trods navnet
+BRUNKAGER|Tynde julesmåkager med sirup og mandler
+PEBERNØDDER|Små krydrede julekugler|!Hverken peber eller nødder i
+VANILJEKRANSE|Ringformede julesmåkager
+KLEJNER|Snoede, friturestegte julekager
+JULETRÆ|Pyntes med kugler og stjerne|Der danses rundt om det|!Nordmannsgran i stuen
+NORDMANN|Populær juletræsgran|!___sgran
+KRÆMMERHUS|Kegleformet julepynt|!Fyldes med godter på træet
+PAKKELEG|Julespil med terninger og gaver
+KANE|Julemandens køretøj
+RENSDYR|Trækker kanen
+RUDOLF|Rensdyr med rød tud
+GRINCH|Grøn julehader|!Dr. Seuss' julehader
+SCROOGE|Dickens' gnier i "Et juleeventyr"
+ANDESTEG|Juleaftenens fugl på bordet
+FLÆSKESTEG|Med sprød svær
+RØDKÅL|Lilla tilbehør til anden
+JULEFROKOST|Snaps, sild og pinlige taler|!Firmafest med sild
+JULEBRYG|Øl, der kommer på J-dag|!Tuborgs nisser kører den ud
+MISTELTEN|Kys under den
+ADVENT|De fire søndage før jul|!___skrans
+LUCIA|13. december-optog|!Hun går med lys i håret
+SNEMAND|Har gulerodsnæse
+KÆLK|Til bakke-ræs i sne
+ISTAP|Hænger fra tagrenden
+SALME|"Et barn er født i Betlehem", f.eks.
+BETLEHEM|Jesu fødeby
+KRYBBE|Jesusbarnets seng
+HYRDER|Fik besøg af englen på marken
+MYRRA|Guld, røgelse og ___|!De vise mænds tredje gave
+JOSEF|Marias mand i julefortællingen
+MARIAH|___ Carey, juledronning|!"All I Want for Christmas Is You"-sangerinde
+WHAM|"Last Christmas"-duo|!George Michaels 80'er-duo
+LAST CHRISTMAS|Wham!-hit fra 1984
+ALENE HJEMME|Julefilm med Macaulay Culkin
+KEVIN|Glemt hjemme i julen
+NØDDEBO|___ Præstegård (julefilm 1974)
+JULEKALENDER|24 afsnit i december
+GRØNLAND|Julemandens adresse (dansk version)
+NORDPOLEN|Julemandens adresse (amerikansk version)
+PYNT|Kugler og glimmer
+ØNSKESEDDEL|Liste til julemanden
+JULEAFTEN|24. december
+NØDDEKNÆKKEREN|Tjajkovskij-ballet
+MARCIPAN|Mandelgavens klassiske gris er lavet af det
+KONFEKT|Hjemmelavet julegodt
+JULESWEATER|Grim strik med rensdyr
+BUBLÉ|Michael ___, der vender tilbage hver december
+SANTA|"___ Baby" (Eartha Kitt)|!"___ Tell Me" (Ariana Grande)
 `;
