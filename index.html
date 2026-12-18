@@ -141,6 +141,20 @@
       radial-gradient(circle, #fff 0 20%, #ffe0f0 30%, #ff8cc6 47%, transparent 55%) 100% 0 / var(--rs) var(--rs) repeat-y; }
   .y2kfx .spk { position: absolute; transform: translate(-50%, -50%); color: #fff; line-height: 1; font-family: Archivo, system-ui, sans-serif;
     text-shadow: 0 0 .12em #fff, 0 0 .3em #ff8cc6, 0 0 .6em #ff4fa3; }
+  /* Jule-glitter: rød/grøn julelys-tone, guldglød, rhinsten-ramme i slikstok-rød, hvid og guld, sne-glimt */
+  .f-jul img { filter: saturate(1.1) contrast(1.05) brightness(1.04); }
+  .y2kfx.jul .tint { background: linear-gradient(135deg, rgba(227,23,62,.75), rgba(255,216,77,.45) 50%, rgba(31,154,92,.6)); }
+  .y2kfx.jul .veil { background: rgba(255,225,200,.16); }
+  .y2kfx.jul .haze { background: radial-gradient(120% 95% at 50% 42%, rgba(255,240,200,.08) 40%, rgba(227,23,62,.45) 78%, rgba(31,154,92,.5)); }
+  .y2kfx.jul .rhine { filter: drop-shadow(0 0 .06em rgba(255,236,170,.95));
+    background:
+      radial-gradient(circle, #fff 0 20%, #ffd0d8 30%, #e3173e 47%, transparent 55%) 0 0 / calc(var(--rs) * 2) var(--rs) repeat-x,
+      radial-gradient(circle, #fff 0 20%, #fff3c4 30%, #e0a800 47%, transparent 55%) var(--rs) 0 / calc(var(--rs) * 2) var(--rs) repeat-x,
+      radial-gradient(circle, #fff 0 20%, #ffd0d8 30%, #e3173e 47%, transparent 55%) 0 100% / calc(var(--rs) * 2) var(--rs) repeat-x,
+      radial-gradient(circle, #fff 0 20%, #fff3c4 30%, #e0a800 47%, transparent 55%) var(--rs) 100% / calc(var(--rs) * 2) var(--rs) repeat-x,
+      radial-gradient(circle, #fff 0 20%, #d6f5e3 30%, #1f9a5c 47%, transparent 55%) 0 0 / var(--rs) var(--rs) repeat-y,
+      radial-gradient(circle, #fff 0 20%, #d6f5e3 30%, #1f9a5c 47%, transparent 55%) 100% 0 / var(--rs) var(--rs) repeat-y; }
+  .y2kfx.jul .spk { text-shadow: 0 0 .12em #fff, 0 0 .3em #ffe58a, 0 0 .6em #e0a800; }
   .f-bw img { filter: grayscale(1) contrast(1.15); }
   .f-blue img { filter: grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.6) brightness(1.05); }
   .f-warm img { filter: grayscale(1) sepia(.9) saturate(1.6) contrast(1.1); }
@@ -322,7 +336,7 @@
         </div>
         <div class="row">
           <div><label>Placering</label><select id="iside"><option value="left">Venstre</option><option value="right">Højre</option><option value="none">Intet billede</option></select></div>
-          <div><label>Filter</label><select id="ifilter"><option value="f-y2k">Y2K glitter ✦</option><option value="">Original</option><option value="f-bw">Sort/hvid</option><option value="f-blue">Blå tone</option><option value="f-warm">Varm</option><option value="f-pink">Pink</option></select></div>
+          <div><label>Filter</label><select id="ifilter"><option value="f-y2k">Y2K glitter ✦</option><option value="f-jul">Jule-glitter ❄</option><option value="">Original</option><option value="f-bw">Sort/hvid</option><option value="f-blue">Blå tone</option><option value="f-warm">Varm</option><option value="f-pink">Pink</option></select></div>
         </div>
         <label>Svar på billedet (valgfrit)</label><input type="text" id="imgAns" placeholder="fx Lissabon – billedet bliver en ledetråd">
         <label>Ledetråd ved billedet</label><input type="text" id="imgClue" value="📷 SE BILLEDET">

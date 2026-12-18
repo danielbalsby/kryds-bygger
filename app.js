@@ -126,7 +126,7 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
   }
   if (!/Film:/.test($('profile').value)) $('profile').value = $('profile').value.replace(/(\n- Rejser)/, '\n- Film: Harry Potter, Shrek, Love Actually, Pretty Woman, Batman Begins, The Dark Knight, Ringenes Herre, Casablanca, Grand Budapest Hotel, Løvernes Konge, National Treasure, Bjørnebrødre, Mus i eget hus, Monsters, Inc., Familien Addams, Inception, When Harry Met Sally, Interstellar, How to Lose a Guy in 10 Days$1');
   if (!saved.filterReset && saved.ifilter === 'f-blue') $('ifilter').value = ''; // billeder i originale farver som standard
-  if (!saved.y2kFx && ['y2k', 'y2kjul'].includes($('theme').value || 'y2k')) $('ifilter').value = 'f-y2k'; // Y2K glitter som standard
+  if (!saved.y2kFx && ['y2k', 'y2kjul'].includes($('theme').value || 'y2k')) $('ifilter').value = $('theme').value === 'y2kjul' ? 'f-jul' : 'f-y2k'; // Y2K glitter som standard
   if (!saved.grid1216) { $('W').value = 12; $('H').value = 16; $('iw').value = 5; $('ih').value = 5; $('iside').value = 'left'; } // 12×16 er standard: tættere fyld, færre småord
   if (!saved.fillOff) $('useFill').checked = false; // fyldord uden ledetråd er slået fra som standard (Theas feedback)
   $('apikey').value = store.get('apikey', '');
@@ -155,6 +155,12 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
     const [W, H, iw, ih, side] = b.dataset.p.split(',');
     Object.assign($('W'), { value: W }); $('H').value = H; $('iw').value = iw; $('ih').value = ih; $('iside').value = side;
     saveSettings(); timeLbl();
+  });
+  $('theme').addEventListener('change', () => { // jul-tema ⇄ jule-glitter
+    const f = $('ifilter').value, t = $('theme').value;
+    if (t === 'y2kjul' && f === 'f-y2k') $('ifilter').value = 'f-jul';
+    else if (t !== 'y2kjul' && f === 'f-jul') $('ifilter').value = 'f-y2k';
+    if ($('ifilter').value !== f) ['change', 'input'].forEach(e => $('ifilter').dispatchEvent(new Event(e)));
   });
   ['title', 'issue', 'ifilter', 'theme', 'imgAns'].forEach(id => $(id).addEventListener('input', () => current && renderSheets()));
 
@@ -534,7 +540,7 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
         d.style.fontSize = cellPx * 0.6 + 'px';
         d.style.gridColumn = `${c + 1} / span ${k.image.w}`;
         d.style.gridRow = `${r + 1} / span ${k.image.h}`;
-        d.innerHTML = imageURL ? `<img src="${imageURL}" alt="">${$('ifilter').value === 'f-y2k' ? ($('imgAns').value.trim() ? Y2K_FX.replace('class="y2kfx"', 'class="y2kfx lite"') : Y2K_FX) : ''}` :
+        d.innerHTML = imageURL ? `<img src="${imageURL}" alt="">${['f-y2k', 'f-jul'].includes($('ifilter').value) ? (fx => $('ifilter').value === 'f-jul' ? julFx(fx) : fx)($('imgAns').value.trim() ? Y2K_FX.replace('class="y2kfx"', 'class="y2kfx lite"') : Y2K_FX) : ''}` :
           `<div class="cover"><span>${esc($('issue').value.split('·')[0].trim() || 'Nr. 1')}</span><small>${esc($('title').value)}</small>${facit ? '' : '<em class="no-print">Klik for at vælge billede</em>'}</div>`;
         if (!facit) d.onclick = () => $('imgfile').click();
         grid.appendChild(d);
@@ -613,6 +619,7 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
   }
 
   // En ledetråd, der kun er et ikon/emoji, tegnes stort som piktogram
+  const julFx = (fx) => { let n = 0; return fx.replace('class="y2kfx', 'class="y2kfx jul').replace(/✦/g, () => n++ % 3 ? '✦' : '❄'); }; // hver tredje glimt bliver et snefnug
   const Y2K_FX = `<div class="y2kfx"><i class="tint"></i><i class="veil"></i><i class="haze"></i><i class="rhine"></i><span class="spk" style="left:9%;top:13%;font-size:1.1em">✦</span><span class="spk" style="left:86%;top:17%;font-size:.7em">✦</span><span class="spk" style="left:79%;top:74%;font-size:1.3em">✦</span><span class="spk" style="left:15%;top:82%;font-size:.75em">✦</span><span class="spk" style="left:55%;top:9%;font-size:.55em">✦</span><span class="spk" style="left:92%;top:91%;font-size:.6em">✦</span><span class="spk" style="left:33%;top:42%;font-size:.45em">✦</span></div>`; // lyserødt slør, rhinsten og glimt over billedet
   const LOGO_CDN = 'https://cdn.jsdelivr.net/npm/simple-icons@16.30.0/icons/';
   const isIcon = (c) => !!c && (/^(ikon|logo):[a-z0-9-]+$/.test(c) || /^lyd:/.test(c) || (/^\p{Extended_Pictographic}/u.test(c) && [...c.replace(/\uFE0F/g, '')].length <= 2));

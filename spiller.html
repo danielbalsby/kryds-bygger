@@ -83,6 +83,20 @@
       radial-gradient(circle, #fff 0 20%, #ffe0f0 30%, #ff8cc6 47%, transparent 55%) 100% 0 / var(--rs) var(--rs) repeat-y; }
   .y2kfx .spk { position: absolute; transform: translate(-50%, -50%); color: #fff; line-height: 1; font-family: Archivo, system-ui, sans-serif;
     text-shadow: 0 0 .12em #fff, 0 0 .3em #ff8cc6, 0 0 .6em #ff4fa3; }
+  /* Jule-glitter: rød/grøn julelys-tone, guldglød, rhinsten-ramme i slikstok-rød, hvid og guld, sne-glimt */
+  .f-jul img { filter: saturate(1.1) contrast(1.05) brightness(1.04); }
+  .y2kfx.jul .tint { background: linear-gradient(135deg, rgba(227,23,62,.75), rgba(255,216,77,.45) 50%, rgba(31,154,92,.6)); }
+  .y2kfx.jul .veil { background: rgba(255,225,200,.16); }
+  .y2kfx.jul .haze { background: radial-gradient(120% 95% at 50% 42%, rgba(255,240,200,.08) 40%, rgba(227,23,62,.45) 78%, rgba(31,154,92,.5)); }
+  .y2kfx.jul .rhine { filter: drop-shadow(0 0 .06em rgba(255,236,170,.95));
+    background:
+      radial-gradient(circle, #fff 0 20%, #ffd0d8 30%, #e3173e 47%, transparent 55%) 0 0 / calc(var(--rs) * 2) var(--rs) repeat-x,
+      radial-gradient(circle, #fff 0 20%, #fff3c4 30%, #e0a800 47%, transparent 55%) var(--rs) 0 / calc(var(--rs) * 2) var(--rs) repeat-x,
+      radial-gradient(circle, #fff 0 20%, #ffd0d8 30%, #e3173e 47%, transparent 55%) 0 100% / calc(var(--rs) * 2) var(--rs) repeat-x,
+      radial-gradient(circle, #fff 0 20%, #fff3c4 30%, #e0a800 47%, transparent 55%) var(--rs) 100% / calc(var(--rs) * 2) var(--rs) repeat-x,
+      radial-gradient(circle, #fff 0 20%, #d6f5e3 30%, #1f9a5c 47%, transparent 55%) 0 0 / var(--rs) var(--rs) repeat-y,
+      radial-gradient(circle, #fff 0 20%, #d6f5e3 30%, #1f9a5c 47%, transparent 55%) 100% 0 / var(--rs) var(--rs) repeat-y; }
+  .y2kfx.jul .spk { text-shadow: 0 0 .12em #fff, 0 0 .3em #ffe58a, 0 0 .6em #e0a800; }
   .imgcell { font-size: calc(var(--cell) * .6); }
   .f-bw img { filter: grayscale(1) contrast(1.15); }
   .f-blue img { filter: grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.6) brightness(1.05); }
@@ -302,6 +316,7 @@
   if (D.secret) D.secret.forEach(word => word.forEach(s => { if (s.idx !== null) secretAt.set(s.idx, s.n); }));
 
   const FX = `<div class="y2kfx"><i class="tint"></i><i class="veil"></i><i class="haze"></i><i class="rhine"></i><span class="spk" style="left:9%;top:13%;font-size:1.1em">✦</span><span class="spk" style="left:86%;top:17%;font-size:.7em">✦</span><span class="spk" style="left:79%;top:74%;font-size:1.3em">✦</span><span class="spk" style="left:15%;top:82%;font-size:.75em">✦</span><span class="spk" style="left:55%;top:9%;font-size:.55em">✦</span><span class="spk" style="left:92%;top:91%;font-size:.6em">✦</span><span class="spk" style="left:33%;top:42%;font-size:.45em">✦</span></div>`;
+  const julFx = (fx) => { let n = 0; return fx.replace('class="y2kfx', 'class="y2kfx jul').replace(/✦/g, () => n++ % 3 ? '✦' : '❄'); }; // hver tredje glimt bliver et snefnug
   const esc = (s) => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   // teksten pakkes i ét element, så "___"-stregen flyder med teksten (ikke som en separat flex-klods)
   // Lyd-ledetråd: "lyd:<id> valgfri tekst" → højttaler (i feltet) / Afspil-knap (i bjælken)
@@ -332,7 +347,7 @@
         const d = document.createElement('div');
         d.className = 'imgcell ' + (D.image.filter || '');
         d.style.gridColumn = `${c + 1} / span ${D.image.w}`; d.style.gridRow = `${r + 1} / span ${D.image.h}`;
-        d.innerHTML = D.image.src ? `<img alt="" src="${D.image.src}">` + (D.image.filter === 'f-y2k' ? (D.image.lite ? FX.replace('class="y2kfx"', 'class="y2kfx lite"') : FX) : '') : `<div class="cover">${esc(D.image.cover)}</div>`;
+        d.innerHTML = D.image.src ? `<img alt="" src="${D.image.src}">` + (['f-y2k', 'f-jul'].includes(D.image.filter) ? (fx => D.image.filter === 'f-jul' ? julFx(fx) : fx)(D.image.lite ? FX.replace('class="y2kfx"', 'class="y2kfx lite"') : FX) : '') : `<div class="cover">${esc(D.image.cover)}</div>`;
         grid.appendChild(d); continue;
       }
       const d = document.createElement('div');
