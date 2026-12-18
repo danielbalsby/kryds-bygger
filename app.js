@@ -213,6 +213,7 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
 
   // ---------- Ordliste til generatoren ----------
   function buildWordList() {
+    const JULTEMA = $('theme').value === 'y2kjul';
     const cats = new Set([...document.querySelectorAll('#cats input:checked')].map(i => i.value));
     const words = [];
     const HIGH = ['ordsprog', 'citater', 'navne', 'titler', 'logoer'];
@@ -226,7 +227,7 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
     };
     for (const w of base) {
       const POPCATS = ['pop', 'gossip', 'film', 'slang', 'y2k', 'reality', 'astro', 'mode', 'barnetv', 'spicy', 'jul'];
-      const weight = w.category === 'fyld' ? 0.7 : !cats.has(w.category) ? 1.5 : HIGH.includes(w.category) ? 40 : POPCATS.includes(w.category) ? 30 : 12;
+      const weight = w.category === 'fyld' ? 0.7 : !cats.has(w.category) ? 1.5 : (w.category === 'jul' && JULTEMA) ? 150 : HIGH.includes(w.category) ? 40 : POPCATS.includes(w.category) ? 30 : 12; // julekryds: juleord først
       const key = G.normalize(w.answer);
       const all = [...w.clues, ...((extra[key] && extra[key].clues) || []), ...(learned[key] ? [learned[key]] : [])]
         .filter((c, i, a) => a.indexOf(c) === i && !badClues.has(key + '|' + c.replace(/^!/, '')));
@@ -336,6 +337,15 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
         quota = { cats: jokeCats, target, available: pool.length };
       }
     }
+    // Julekryds (Y2K Jul): juleord får deres egen kvote, (vægt + kvote trækker dem ind; ingen tvungne) – generatoren jagter resten
+    let julQuota = null;
+    if ($('theme').value === 'y2kjul') {
+      const isJul = (w) => w.category === 'jul' && w.clue && !isSound(w.clue);
+      const julW = words.filter(w => isJul(w) && !w.must && G.normalize(w.answer) !== G.normalize($('imgAns').value || '-')).map(w => [Math.random(), w]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+      let forced = 0;
+      for (const w of julW) { const n = G.normalize(w.answer).length; if (forced < 0 && n >= 3 && n <= 5) { w.must = true; w.quota = true; forced++; } }
+      julQuota = { cats: ['jul'], target: Math.round(W * H / 16), available: julW.length };
+    }
     // Lydklip: 2–3 pr. kryds. Egne klip med 📌 altid, så andre egne klip, resten fra de indbyggede lyde. Ikke svar fra de sidste 6 kryds.
     const lydOn = !!document.querySelector('#cats input[value="lyde"]:checked');
     const nSnd = !lydOn ? 0 : $('nSounds').value === '2-3' ? 2 + (Math.random() < 0.5 ? 1 : 0) : +$('nSounds').value;
@@ -346,14 +356,17 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
     const sndWords = [...pinned, ...shuffle(ownSnd.filter(w => !w.must && !recentW.has(G.normalize(w.answer))))].slice(0, Math.max(nSnd, pinned.length));
     for (const w of ownSnd) if (!sndWords.includes(w)) words.splice(words.indexOf(w), 1);
     sndWords.forEach(w => { w.must = true; }); // 2–3 korte lydord er nemme at bygge omkring, så de er "skal med"
-    const libOrder = shuffle(Object.entries(LYDE)).map(e => [e, e[1].fil ? Math.random() : 0.75 + Math.random()]).sort((p, q) => p[1] - q[1]).map(x => x[0]); // klip først, ofte
+    const JULLYD = $('theme').value === 'y2kjul';
+    const libOrder = shuffle(Object.entries(LYDE)).map(e => [e, (JULLYD && e[1].gruppe === 'jul' ? -1 : 0) + (e[1].fil ? Math.random() : 0.75 + Math.random())]).sort((p, q) => p[1] - q[1]).map(x => x[0]); // klip først, ofte
+    const series = new Set(); // højst ét klip pr. film (fx Alene hjemme)
     for (const [id, L] of libOrder) {
       if (sndWords.length >= nSnd) break;
-      const ok = sndAnswers(id).map(a => [a]).filter(([a]) => !recentW.has(G.normalize(a)) && G.normalize(a).length <= Math.max(W, H) - 2);
+      if ((L.serie && series.has(L.serie)) || L.ikkeAuto) continue; // ikkeAuto: klip, der ikke er lyttet til endnu
+      const ok = sndAnswers(id).map(a => [a]).filter(([a]) => !recentW.has(G.normalize(a)) && G.normalize(a) !== G.normalize($('imgAns').value || '-') && G.normalize(a).length <= (W * H <= 192 ? 8 : Math.max(W, H) - 2));
       if (!ok.length) continue;
       const [a] = ok[(Math.random() * ok.length) | 0];
       const w = { answer: a, clue: `lyd:${id}`, category: 'lyde', own: true, weight: 41, must: true };
-      words.push(w); sndWords.push(w);
+      words.push(w); sndWords.push(w); if (L.serie) series.add(L.serie);
     }
     // Hemmelig besked: hvert bogstav skal findes i gitteret. Sjældne bogstaver får et ord, der med garanti kommer med.
     const need = {};
@@ -366,7 +379,7 @@ Interne jokes: Toke = svindler bosiddende i Thailand. "Den er ikke frisk!" = ref
       pool.sort((a, b) => b.weight - a.weight + (Math.random() - 0.5) * 8);
       if (pool[0]) pool[0].must = true;
     }
-    const gen = () => G.generate({ W, H, image, words, level: $('level').value, avoidClues: history.slice(-12).flatMap(h => h.clues), needLetters: Object.keys(need).length ? need : null, quotas: quota ? [quota] : [], timeMs: +$('time').value * 1000 });
+    const gen = () => G.generate({ W, H, image, words, level: $('level').value, avoidClues: history.slice(-12).flatMap(h => h.clues), needLetters: Object.keys(need).length ? need : null, quotas: [quota, julQuota].filter(Boolean), timeMs: +$('time').value * 1000 });
     let res = gen();
     // Uheldigt forsøg (løse regler og mange ☀-felter)? Prøv én gang til, og behold det bedste
     if (!res.failed && !res.strictUsed && res.stats.decor > 12) {

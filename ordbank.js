@@ -760,7 +760,7 @@ GLOWUP|Forvandling
 
 ## kbh
 NØRREBRO|Bydel med Jægersborggade
-VESTERBRO|Kødbyens bydel|Jul på ___ (TV 2-julekalender, 2003)
+VESTERBRO|Kødbyens bydel|Jul på ___ (julekalender, 2003)
 ØSTERBRO|Bydel med Fælledparken
 AMAGER|Ø med lufthavn
 VALBY|Bydel, 2500
@@ -2229,8 +2229,8 @@ BUBLÉ|Michael ___, der vender tilbage hver december
 SANTA|"___ Baby" (Eartha Kitt)|!"___ Tell Me" (Ariana Grande)
 TIDSREJSEN|DR-julekalender om en rejse tilbage i tiden (2014)
 JESUS|___ & Josefine (TV 2-julekalender, 2003)|Barnet i krybben
-MORTENSEN|Brødrene ___s Jul (DR-julekalender, 1998)
-VALHAL|Jul i ___ (TV 2-julekalender)|!Odins hal for faldne krigere
+MORTENSEN|Brødrene ___s Jul (julekalender, 1998)
+VALHAL|Jul i ___ (julekalender)|!Odins hal for faldne krigere
 GAMMELBY|Jul i ___ (DR-julekalender, 1979)
 HUGH GRANT|Dansende premierminister i "Love Actually"
 SKILTE|"To me, you are perfect" stod på dem (Love Actually)
@@ -2247,4 +2247,33 @@ MACAULAY|___ Culkin ("Alene hjemme")
 MARV|Harrys makker i "Alene hjemme"
 TURBO MAN|Actionfigur, Arnold jagter i "Jingle All the Way"
 POLAREKSPRESSEN|Juletog med Tom Hanks (2004)
+NISSE|Rødhuet loftsboer|Får risengrød på loftet|!Tomte på svensk
+MANDEL|Gemt i risalamanden|!Den hele er guld værd juleaften
+KANEL|Drysses på risengrøden|Krydderi i gløgg
+STJERNE|Sidder i toppen af juletræet|!Viste de vise mænd vej
+ENGEL|Julepynt med vinger|!Gabriel, for eksempel
+ELF|Will Ferrell-julefilm (2003)
+PYRUS|Nisse fra flere julekalendere
+HYGGE|Julestemning på dansk|Gløgg, lys og tæpper
+GLIMMER|Sølvtråde på juletræet
+NSYNC|"Merry Christmas, Happy Holidays"-boyband (1998)
+SNE|Hvid jul kræver den|!Falder stille juleaften (hvis vi er heldige)
+HO|___ ho ho!|Julemands-grin
+LYS|Tændes i kalenderen|Kalender___|!Levende ___ på juletræet
+JUL|Glædelig ___!|December-fest
+GRAN|Juletræets art|!Nordmanns___
+GAVE|Ligger under juletræet|Pakke
+KUGLE|Glaspynt på juletræet
+KRANS|Adventens fire lys sidder i den|Hænger på hoveddøren i december
+BJÆLDE|Klinger på kanen|!___klang (dansk julesang)
+KLOKKE|Kimer juleaften|!Kimer, I ___r
+KIRKE|Mange går i den juleaften
+FROST|Kold nat, hvide ruder|!Jack ___
+ÆBLE|Fyld i juleanden
+KAKAO|Varm drik med flødeskum|!Til de små, mens de voksne drikker gløgg
+ØNSKE|Står på ønskesedlen
+HYRDE|Fik besøg af englen på marken
+GULD|De vise mænds første gave|!___, røgelse og myrra
+ÆSEL|Bar Maria til Betlehem
+OKSE|Stod i stalden ved krybben
 `;
