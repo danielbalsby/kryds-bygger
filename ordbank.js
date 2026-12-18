@@ -760,7 +760,7 @@ GLOWUP|Forvandling
 
 ## kbh
 NØRREBRO|Bydel med Jægersborggade
-VESTERBRO|Kødbyens bydel
+VESTERBRO|Kødbyens bydel|Jul på ___ (TV 2-julekalender, 2003)
 ØSTERBRO|Bydel med Fælledparken
 AMAGER|Ø med lufthavn
 VALBY|Bydel, 2500
@@ -896,7 +896,7 @@ TROPE|Fast fortællemønster
 TBR|Læseliste, kort
 DNF|Opgivet bog, kort
 AUSTEN|Jane ___
-DARCY|Mr. ___
+DARCY|Mr. ___|!Mark ___ i rensdyrsweater (Bridget Jones)
 TOLSTOJ|Russisk mesterforfatter
 KARENINA|Anna ___
 PROUST|Madeleine-forfatter
@@ -1093,7 +1093,7 @@ GENFORENING|1920
 SOLVOGNEN|Trundholm-fund
 GULDHORN|Fund fra Gallehus
 MOSELIG|Tollundmanden f.eks.
-ABSALON|Grundlagde København
+ABSALON|Grundlagde København|___s Hemmelighed (DR-julekalender)
 ROSKILDE|Kongernes gravkirke
 HAMLET|Prins af Danmark
 KRONBORG|Hamlets slot
@@ -1235,7 +1235,7 @@ SHREK|Grøn trold i en sump
 FIONA|Shreks prinsesse
 ÆSEL|Shreks snakkesalige ven|Gråt lastdyr
 DRAGE|Æsels kæreste i Shrek|Ildspruttende
-LOVEACTUALLY|Jule-romcom fra 2003
+LOVEACTUALLY|Jule-romcom fra 2003|!Julefilm med Hugh Grant som premierminister
 GRANT|Hugh ___
 NATALIE|Premierministerens crush
 PRETTYWOMAN|Julia Roberts på Rodeo Drive
@@ -1391,7 +1391,7 @@ ROLL|"Somebody once told me the world is gonna ___ me"
 PATRONUM|"Expecto ___!"
 LEVIOSA|"It's ___, not Levio-SA!"
 ALWAYS|"After all this time?" "___."
-HARRY|"You're a wizard, ___"
+HARRY|"You're a wizard, ___"|Indbrudstyv i "Alene hjemme"
 MANAGED|"Mischief ___"
 PERFECT|"To me, you are ___" (Love Actually)
 AROUND|"Love actually is all ___"
@@ -1983,7 +1983,7 @@ HUGO|Trolden fra TV2's telefonspil
 PYRUS|Nisse i julekalenderen (2000)
 JOSEFINE|Jesus & ___ (julekalender 2003)
 ABSALONS|"___ hemmelighed" (julekalender 2006)
-NISSEBANDEN|Klassisk dansk julekalender
+NISSEBANDEN|Klassisk dansk julekalender|!___ i Grønland (1989)
 MUMI|___troldene
 SABELTAND|Kaptajn ___
 FINDUS|Peddersens kat
@@ -2200,7 +2200,7 @@ JULEBRYG|Øl, der kommer på J-dag|!Tuborgs nisser kører den ud
 MISTELTEN|Kys under den
 ADVENT|De fire søndage før jul|!___skrans
 LUCIA|13. december-optog|!Hun går med lys i håret
-SNEMAND|Har gulerodsnæse
+SNEMAND|Har gulerodsnæse|!"Walking in the Air"-tegnefilm (1982): ___en
 KÆLK|Til bakke-ræs i sne
 ISTAP|Hænger fra tagrenden
 SALME|"Et barn er født i Betlehem", f.eks.
@@ -2213,7 +2213,7 @@ MARIAH|___ Carey, juledronning|!"All I Want for Christmas Is You"-sangerinde
 WHAM|"Last Christmas"-duo|!George Michaels 80'er-duo
 LAST CHRISTMAS|Wham!-hit fra 1984
 ALENE HJEMME|Julefilm med Macaulay Culkin
-KEVIN|Glemt hjemme i julen
+KEVIN|Glemt hjemme i julen|!"Keep the change, ya filthy animal"-dreng
 NØDDEBO|___ Præstegård (julefilm 1974)
 JULEKALENDER|24 afsnit i december
 GRØNLAND|Julemandens adresse (dansk version)
@@ -2227,4 +2227,24 @@ KONFEKT|Hjemmelavet julegodt
 JULESWEATER|Grim strik med rensdyr
 BUBLÉ|Michael ___, der vender tilbage hver december
 SANTA|"___ Baby" (Eartha Kitt)|!"___ Tell Me" (Ariana Grande)
+TIDSREJSEN|DR-julekalender om en rejse tilbage i tiden (2014)
+JESUS|___ & Josefine (TV 2-julekalender, 2003)|Barnet i krybben
+MORTENSEN|Brødrene ___s Jul (DR-julekalender, 1998)
+VALHAL|Jul i ___ (TV 2-julekalender)|!Odins hal for faldne krigere
+GAMMELBY|Jul i ___ (DR-julekalender, 1979)
+HUGH GRANT|Dansende premierminister i "Love Actually"
+SKILTE|"To me, you are perfect" stod på dem (Love Actually)
+DIE HARD|Bruce Willis-film, der (måske) er en julefilm
+HOLIDAY|The ___ (Cameron Diaz og Kate Winslet bytter hus)
+BUDDY|Will Ferrells nisse i "Elf"
+JACK|___ Skellington ("The Nightmare Before Christmas")
+KLAUS|Netflix-tegnefilm om postbuddet og julemanden (2019)
+ASKEPOT|Tre nødder til ___
+NØDDER|Tre ___ til Askepot
+DISNEY|___s juleshow kl. 16 juleaften
+FERDINAND|Tyren, der hellere vil dufte til blomster (juleaftens Disney-show)
+MACAULAY|___ Culkin ("Alene hjemme")
+MARV|Harrys makker i "Alene hjemme"
+TURBO MAN|Actionfigur, Arnold jagter i "Jingle All the Way"
+POLAREKSPRESSEN|Juletog med Tom Hanks (2004)
 `;
